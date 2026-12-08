@@ -9,9 +9,7 @@ namespace {
     constexpr uint8_t CHANGELOG_LANG_COUNT = 8;
 
     const char* const CHANGELOG_EN =
-        "- New: The distance rings on the radar are now labeled "
-        "with their distance (km or nm), so you can read the range "
-        "at a glance.";
+        "- New: Wi-Fi and location setup is via Wi-Fi access point";
 
     const char* const CHANGELOG_DE =
         "- Neu: Die Entfernungsringe im Radar sind jetzt mit ihrer "
