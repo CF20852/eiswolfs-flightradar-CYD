@@ -13,13 +13,19 @@
 namespace OtaUpdate {
 
 namespace {
+    // Updates kommen aus dem Fork (CF20852), NICHT aus dem Original-Repo
+    // (Eiswolf-BG) - dessen Releases enthalten die Erweiterungen dieses
+    // Forks nicht (WLAN-Einrichtung per Smartphone, Arduino-IDE-Build) und
+    // wuerden sie bei einem Update wieder entfernen. Ein Release wird nur
+    // angeboten, wenn sein Tag (z.B. "v7.0.1") neuer als Config::APP_VERSION
+    // ist und eine Datei namens "firmware.bin" angehaengt ist.
     constexpr const char* RELEASES_API_URL =
-        "https://api.github.com/repos/Eiswolf-BG/eiswolfs-flightradar-CYD/releases/latest";
+        "https://api.github.com/repos/CF20852/eiswolfs-flightradar-CYD/releases/latest";
     // GitHub verlangt bei API-Anfragen einen aussagekraeftigen User-Agent
     // (sonst HTTP 403) - gleiches Prinzip wie Config::NOMINATIM_USER_AGENT
     // fuer die Adresssuche.
     constexpr const char* USER_AGENT =
-        "EiswolfsFlightradarCYD-OTA/1.0 (+https://github.com/Eiswolf-BG/eiswolfs-flightradar-CYD)";
+        "EiswolfsFlightradarCYD-OTA/1.0 (+https://github.com/CF20852/eiswolfs-flightradar-CYD)";
 
     bool parseVersion(const char* s, int& major, int& minor, int& patch) {
         major = minor = patch = 0;
@@ -94,6 +100,15 @@ CheckInfo checkForUpdate() {
     http.addHeader("User-Agent", USER_AGENT);
 
     int code = http.GET();
+    // 404 = im Fork gibt es (noch) kein Release - dann ist die installierte
+    // Version die neueste, statt "Pruefung fehlgeschlagen" anzuzeigen.
+    if (code == HTTP_CODE_NOT_FOUND) {
+        Serial.println("[OTA] Noch kein Release im Repository - installierte Version ist aktuell.");
+        http.end();
+        info.result = CheckResult::UpToDate;
+        strncpy(info.latestVersion, Config::APP_VERSION, sizeof(info.latestVersion) - 1);
+        return info;
+    }
     if (code != HTTP_CODE_OK) {
         if (code < 0) {
             Serial.printf("[OTA] Pruefung fehlgeschlagen: HTTP-Fehler=%d (%s)\n", code,

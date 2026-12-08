@@ -667,6 +667,29 @@ static const char* const I18N_TR[] = {
 
     "Mutlu Noeller!",
     "Mutlu Yıllar!",
+
+    // WLAN-Einrichtung per Smartphone (wifi_portal.cpp)
+    "Telefonla WiFi kurulumu",
+    "Telefonunuzu veya bilgisayarınızı bu WiFi ağına bağlayın:",
+    "Kurulum sayfası kendiliğinden açılır. Açılmazsa tarayıcıda bu adresi açın:",
+    "Bu ekranda kur",
+    "Flightradar kurulumu",
+    "WiFi ağı",
+    "Bir ağ seçin...",
+    "Diğer / gizli ağ...",
+    "Ağ adı",
+    "Yeniden tara",
+    "Yalnızca 2,4 GHz ağlar desteklenir.",
+    "Şifre",
+    "Şifreyi göster",
+    "Adresiniz (isteğe bağlı)",
+    "Sokak, şehir ve ülke ya da 48.137, 11.575 gibi koordinatlar. Ekran çevrimiçi olunca adresi arar; sonucu ardından dokunmatik ekranda onaylarsınız.",
+    "Kaydet ve bağlan",
+    "Lütfen bir WiFi ağı seçin.",
+    "WiFi şifreleri en az 8 karakterlidir.",
+    "Bu ağa bağlanılamadı. Lütfen ağı ve şifreyi kontrol edin.",
+    "Kaydedildi",
+    "Ekran şimdi WiFi ağınıza bağlanıyor. Lütfen ekranda devam edin. Telefonunuzu yeniden her zamanki WiFi ağınıza bağlayabilirsiniz.",
 };
 
 static_assert(sizeof(I18N_TR) / sizeof(I18N_TR[0]) == (size_t)StringId::COUNT,

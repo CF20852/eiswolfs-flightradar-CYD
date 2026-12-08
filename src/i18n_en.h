@@ -668,6 +668,29 @@ static const char* const I18N_EN[] = {
 
     "Merry Christmas!",
     "Happy New Year!",
+
+    // WLAN-Einrichtung per Smartphone (wifi_portal.cpp)
+    "WiFi setup by phone",
+    "On your phone or computer, connect to this WiFi network:",
+    "The setup page opens by itself. If it doesn't, open this address in the browser:",
+    "Set up on this screen",
+    "Flightradar setup",
+    "WiFi network",
+    "Choose a network...",
+    "Other / hidden network...",
+    "Network name",
+    "Scan again",
+    "Only 2.4 GHz networks are supported.",
+    "Password",
+    "Show password",
+    "Your address (optional)",
+    "Street, town and country, or coordinates such as 48.137, 11.575. The display looks the address up once it is online; you then confirm the result on the touchscreen.",
+    "Save and connect",
+    "Please choose a WiFi network.",
+    "WiFi passwords have at least 8 characters.",
+    "Could not connect to this network. Please check the network and password.",
+    "Saved",
+    "The display is now connecting to your WiFi. Please continue on the display. You can switch your phone back to your usual WiFi.",
 };
 
 static_assert(sizeof(I18N_EN) / sizeof(I18N_EN[0]) == (size_t)StringId::COUNT,

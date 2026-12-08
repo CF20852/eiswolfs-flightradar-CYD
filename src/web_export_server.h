@@ -21,4 +21,13 @@ namespace WebExportServer {
     // naechsten erfolgreichen ADS-B-Zyklus zu warten (siehe Bugfix-
     // Kommentar bei remoteSettingsChanged in web_export_server.cpp).
     bool consumeRemoteSettingsChanged();
+
+    // Die WLAN-Einrichtung per Smartphone (wifi_portal.cpp) braucht Port 80
+    // fuer ihre eigene Einrichtungsseite. Dieser Server lauscht (einmal
+    // gestartet) auf allen Schnittstellen auf Port 80 und wuerde den Port
+    // blockieren - deshalb vorher freigeben und danach wieder oeffnen. Nur
+    // bei pausiertem NetTask (NetTask::pause()) aufrufen. Beide Aufrufe
+    // tun nichts, solange der Server noch nie gestartet wurde.
+    void suspendForSetupPortal();
+    void resumeAfterSetupPortal();
 }

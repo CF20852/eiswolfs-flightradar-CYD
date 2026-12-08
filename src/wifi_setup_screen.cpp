@@ -1,4 +1,5 @@
 #include "wifi_setup_screen.h"
+#include "wifi_portal.h"
 #include "touch_input.h"
 #include "wifi_manager.h"
 #include "menu_stars.h"
@@ -276,6 +277,14 @@ namespace {
 }
 
 bool run(TFT_eSPI& tft) {
+    // Zuerst die Einrichtung per Smartphone anbieten (Access Point mit
+    // Einrichtungsseite unter 192.168.4.1, siehe wifi_portal.cpp) - dort ist
+    // das Passwort deutlich bequemer einzutippen. Der bisherige Ablauf am
+    // Display bleibt ueber "Am Display einrichten" unveraendert erreichbar.
+    WifiPortal::Result portalResult = WifiPortal::run(tft);
+    if (portalResult == WifiPortal::Result::Connected) return true;
+    if (portalResult == WifiPortal::Result::Cancelled) return false;
+
     MenuStars::reset();
     stage = Stage::Scanning;
     skipped = false;

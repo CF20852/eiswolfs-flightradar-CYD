@@ -36,7 +36,7 @@
 #include "config.h"
 #include "changelog.h"
 #include <time.h>
-#include <qrcode.h>
+#include "qrcode_ricmoo.h"
 #include "ui_theme.h"
 
 // In main.cpp definiert, ohne eigenen Header (globale Funktion, kein

@@ -1,6 +1,8 @@
 #include "wifi_manage_screen.h"
 #include "wifi_manager.h"
 #include "wifi_setup_screen.h"
+#include "wifi_portal.h"
+#include "address_search_screen.h"
 #include "touch_input.h"
 #include "menu_stars.h"
 #include "menu_screen.h"
@@ -118,6 +120,11 @@ void run(TFT_eSPI& tft) {
         }
         if (!handled && canAdd && addBtn.contains(tap.x, tap.y)) {
             WifiSetupScreen::run(tft);
+            // Bei der Einrichtung per Smartphone optional eingegebene Adresse
+            // (wifi_portal.cpp) jetzt - mit Internet - suchen und am
+            // Touchscreen bestaetigen lassen.
+            String phoneAddress = WifiPortal::takePendingAddress();
+            if (phoneAddress.length() > 0) AddressSearchScreen::runWithAddress(tft, phoneAddress);
             handled = true;
         }
         if (!handled && backBtn.contains(tap.x, tap.y)) {

@@ -13,6 +13,8 @@ altitude/speed/model/route details and a proximity LED alert.
 
 ## Getting Started
 
+> **About this fork:** this version adds WiFi setup from your phone and Arduino IDE builds, and takes its OTA updates from this repository's releases. The Web Flasher below installs the *original* project's firmware, without these additions - to get this version, build it with the Arduino IDE or PlatformIO (Options 2 and 3).
+
 You can flash the firmware directly from your browser to your CYD display without installing any development tools — just open the [Web Flasher](https://eiswolf-bg.github.io/eiswolfs-flightradar-CYD/) (requires Chrome, Edge, or Opera).
 
 ### Option 1: Quick Web Installation (Recommended)
@@ -25,14 +27,24 @@ You can flash the firmware directly from your browser to your CYD display withou
 - **macOS:** [CH341SER_MAC.ZIP](https://www.wch-ic.com/downloads/CH341SER_MAC_ZIP.html)
 - **Linux:** built into the kernel since version 5.x - no separate installation needed
 
-### Option 2: Manual Compilation (For Developers)
+### Option 2: Manual Compilation with PlatformIO (For Developers)
 1. Open and compile the project using PlatformIO (`platform = espressif32`, `board = esp32dev`, `framework = arduino`).
 2. Insert a FAT32-formatted microSD card into your display.
-3. On first boot: Calibrate the touchscreen and configure your Wi-Fi via the built-in on-screen keyboard.
+3. On first boot: Calibrate the touchscreen, then set up WiFi from your phone (see [WiFi setup from your phone](#-wifi-setup-from-your-phone)) or with the built-in on-screen keyboard.
+
+### Option 3: Building with the Arduino IDE
+The repository folder is also an Arduino sketch (`eiswolfs-flightradar-CYD.ino`; the code itself lives in `src/`).
+
+1. **Folder name:** the folder must be named exactly `eiswolfs-flightradar-CYD` (same as the `.ino` file). A `git clone` gives you that name; if you downloaded a ZIP from GitHub, rename the extracted folder (it ends in `-main`).
+2. **Board package:** in Boards Manager, install **esp32 by Espressif Systems, version 2.0.17**. The 3.x versions are not supported (the sketch stops with a clear error message if a 3.x core is selected).
+3. **Libraries** (Library Manager): **TFT_eSPI** (Bodmer), **XPT2046_Touchscreen** (Paul Stoffregen), **ArduinoJson** (Benoit Blanchon, 7.x), **TinyGPSPlus** (Mikal Hart) and **PubSubClient** (Nick O'Leary). The QR code library is included in `src/`, so don't install it separately.
+4. **No TFT_eSPI editing needed:** the display settings come from `build_opt.h` in the sketch folder (the same values as the `build_flags` in `platformio.ini`). Leave the library's `User_Setup.h` as it is.
+5. **Tools menu:** Board **ESP32 Dev Module**, Partition Scheme **Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)**.
+6. Open `eiswolfs-flightradar-CYD.ino`, then click Upload.
 
 **Guided first-time setup:** a Welcome screen with the animated radar graphic greets you first, followed by language selection, then a one-time (skippable) screen that explains why setting your exact location gives a much better experience than automatic IP-based location and offers to set it up right there via the address search. A final setup-complete screen then confirms everything is saved and ready, counting down automatically before entering the app (or tap to skip ahead).
 
-**Tip:** for the best experience, set your exact location as a Location Preset (Menu → Flight Options → Location Presets → "+" → Search by address). Just type your address and the device looks up the exact coordinates for you automatically - no need to look anything up yourself. This is much more accurate than automatic IP-based location, which can easily be off by 20-30 km - you might hear a plane outside your window while the radar screen stays empty because the device thinks you're somewhere else entirely. With your precise location set, the proximity LED blinks in sync with aircraft you can actually hear overhead. You'll also be prompted to set this up right during first-time setup.
+**Tip:** you can type your address on your phone as part of the WiFi setup (see below) - the device looks it up as soon as it is online and you just confirm the result on the touchscreen. Later, for the best experience, set your exact location as a Location Preset (Menu → Flight Options → Location Presets → "+" → Search by address). Just type your address and the device looks up the exact coordinates for you automatically - no need to look anything up yourself. This is much more accurate than automatic IP-based location, which can easily be off by 20-30 km - you might hear a plane outside your window while the radar screen stays empty because the device thinks you're somewhere else entirely. With your precise location set, the proximity LED blinks in sync with aircraft you can actually hear overhead. You'll also be prompted to set this up right during first-time setup.
 
 ---
 
@@ -239,6 +251,17 @@ A few more events can trigger their own notification, each with its own switch: 
 - **Dual-core design** - all networking (WiFi, ADS-B polling, aircraft detail lookups) runs on Core 0, while the display and touch input run on Core 1, so the UI never freezes during a network request.
 - Data (airline names, aircraft-type seat estimates) is loaded from CSV files on the SD card, auto-seeded on first boot.
 
+#### 📱 WiFi setup from your phone
+When the device needs a WiFi network (first start, or **Menu → WiFi/Network → Add**), it opens its own WiFi network called **Flightradar-XXXX** (the last characters differ per device) and shows the steps on screen:
+
+1. On your phone or computer, join the **Flightradar-XXXX** network (no password).
+2. A setup page opens automatically. If it doesn't, open **http://192.168.4.1** in the browser.
+3. Choose your WiFi network (2.4 GHz only; hidden networks can be typed in), enter the password and, optionally, your address. Tap **Save and connect**.
+
+The device then connects to your WiFi. If the address was entered, it is looked up on OpenStreetMap as soon as the device is online; you confirm the result (or pick from several matches) on the touchscreen, and it is saved and activated as a Location Preset. You can also enter coordinates such as `48.137, 11.575` instead of an address. If the connection fails, the setup page comes back with an error message and your entries still filled in.
+
+Prefer to do it on the device? Tap **Set up on this screen** to use the on-screen keyboard as before.
+
 #### 📶 WiFi Manager (up to 3 saved networks)
 Under **Menu → WiFi/Network** you can save up to 3 WiFi networks at once. On boot, the device automatically connects to whichever one it can currently see.
 
@@ -254,6 +277,14 @@ Any saved network can be removed again at any time via the red "X", freeing up a
 Confirming an update triggers a brief, expected restart *before* the actual download starts (shown on its own status screen, "Restarting for Update") - this gives the download a completely fresh, unfragmented memory state to work with, which noticeably speeds up the download and avoids rare failures that could otherwise happen after the device had been running for a long time. This extra restart is normal, not an error - the real download and installation, with its own progress bar, follows right after.
 
 The device also quietly checks for new firmware every few minutes in the background; a small red dot (like an app badge) appears on the Menu button, the System tile, the "Check for update" button, and the sleep screen when a new version is available. Installing always requires explicit confirmation - nothing happens automatically.
+
+**Publishing an update (this fork):** devices check the releases of `CF20852/eiswolfs-flightradar-CYD`, not the original repository. To publish an update:
+
+1. Raise `APP_VERSION` in `src/config.h` (for example from `7.0.0` to `7.0.1`). A device only offers an update when the release is newer than the version it is running.
+2. Build the firmware. In the Arduino IDE, use **Sketch → Export Compiled Binary** (with the same Partition Scheme as always: Minimal SPIFFS) and rename the exported `eiswolfs-flightradar-CYD.ino.bin` to **`firmware.bin`**. With PlatformIO, use `.pio/build/esp32dev/firmware.bin`.
+3. On GitHub, create a release with a tag matching the new version (for example `v7.0.1`) and attach `firmware.bin` to it.
+
+Devices running this fork pick it up within a few minutes. Releases without a `firmware.bin` attachment are ignored.
 
 #### ☀️ Weather Icon
 A small icon in the header shows the current weather conditions - sun, cloud, sun-behind-cloud, rain, snow, or thunderstorm - drawn entirely with simple shapes, no image files or extra fonts needed. It always follows whichever location is currently active, including active [location presets](#-location--range) - switching the active preset to e.g. Milan or Tokyo updates the icon to that location's weather.

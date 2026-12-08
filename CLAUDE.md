@@ -270,6 +270,31 @@ explizit erwähnt.
 - Höhen-Farbcodierung: Grün <10.000ft, Gelb 10-30.000ft, Rot >30.000ft
 - Max. 3 WLAN-Netzwerke, max. 3 Standort-Presets, max. 10 gefilterte Airlines
 
+## Arduino-IDE-Kompatibilitaet (zusaetzlich zu PlatformIO)
+
+Das Repo-Verzeichnis ist gleichzeitig ein Arduino-Sketch
+(`eiswolfs-flightradar-CYD.ino` im Wurzelverzeichnis, Code in `src/`).
+Damit das so bleibt:
+- **Build-Flags doppelt gepflegt:** Die TFT_eSPI-`build_flags` aus
+  `platformio.ini` stehen identisch in `build_opt.h` (Sketch-Ordner, vom
+  ESP32-Arduino-Core 2.0.x an jeden Compiler-Aufruf angehaengt, auch fuer
+  Bibliotheken). Aenderung an einer Stelle -> an der anderen nachziehen.
+  `build_opt.h` darf keine Kommentare enthalten (GCC-Response-File).
+- **ESP32-Arduino-Core 2.0.17, C++11:** Der Arduino-Core kompiliert mit
+  `-std=gnu++11` - keine C++14/17-Features verwenden. Die `.ino` bricht
+  bei Core 3.x bewusst mit `#error` ab (Code nutzt 2.x-APIs wie
+  `ledcSetup()`).
+- **QR-Code-Bibliothek liegt im Projekt** (`src/qrcode_ricmoo.*`, statt
+  `ricmoo/QRCode` in `lib_deps`): ESP-IDF bringt ein eigenes, fremdes
+  `qrcode.h` mit, das die Arduino IDE vor Bibliotheken findet. Nie wieder
+  `#include <qrcode.h>` verwenden.
+- **OTA-Updates kommen aus diesem Fork** (`CF20852/eiswolfs-flightradar-CYD`, siehe
+  `RELEASES_API_URL` in `ota_update.cpp`), nicht aus dem Original-Repo.
+  Releases dafuer (inkl. `firmware.bin`-Asset) im Fork anlegen.
+- **ESP-IDF-Makros:** Eigene Konstanten nicht wie IDF-Makros benennen
+  (z.B. `MAX_SSID_LEN`, `MAX_PASSPHRASE_LEN` aus `esp_wifi_types.h`) -
+  der Praeprozessor ersetzt sie sonst und der Build bricht ab.
+
 ## Code-Stil
 
 - Kommentare durchgehend auf Deutsch, ohne Umlaute in Kommentaren selbst
@@ -535,7 +560,7 @@ in dieser Reihenfolge:
    der Dateiname egal):
 
        gh release create vX.Y.Z .pio/build/esp32dev/firmware.bin \
-           --repo Eiswolf-BG/eiswolfs-flightradar-CYD \
+           --repo CF20852/eiswolfs-flightradar-CYD \
            --title "vX.Y.Z" \
            --notes "<Release-Notes-Text>"
 
@@ -577,7 +602,7 @@ Was Karl bei einem Silent Push stattdessen tut:
    es wird KEIN neuer Eintrag angelegt)
 4. Committen und pushen (ohne neuen Tag)
 5. Das bestehende GitHub Release der aktuellen Version aktualisieren, indem
-   das firmware.bin-Asset per `gh release upload <bestehende-version> .pio/build/esp32dev/firmware.bin --clobber --repo Eiswolf-BG/eiswolfs-flightradar-CYD`
+   das firmware.bin-Asset per `gh release upload <bestehende-version> .pio/build/esp32dev/firmware.bin --clobber --repo CF20852/eiswolfs-flightradar-CYD`
    ersetzt wird - es wird KEIN neues Release erstellt
 6. Das Geraet direkt per USB flashen (z.B. `pio run -t upload`), NICHT auf
    OTA verlassen - das ist bei einem Silent Push IMMER Pflicht, nicht optional,

@@ -6,7 +6,7 @@
 #include "settings_store.h"
 #include "i18n.h"
 #include <WiFi.h>
-#include <qrcode.h>
+#include "qrcode_ricmoo.h"
 #include "ui_theme.h"
 
 namespace WebUiScreen {

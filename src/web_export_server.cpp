@@ -31,6 +31,10 @@ namespace {
     constexpr uint8_t MAX_DAYS_QUERIED = 31;
 
     WebServer server(80);
+    // true, sobald begin() einmal gelaufen ist (NetTask startet den Server
+    // erst nach der ersten WLAN-Verbindung) - suspendForSetupPortal()/
+    // resumeAfterSetupPortal() fassen einen nie gestarteten Server nicht an.
+    bool serverListening = false;
 
     // Zeitstempel der letzten "/radar.json"-Abfrage - Grundlage fuer
     // isRadarUiActive() (siehe web_export_server.h).
@@ -2789,6 +2793,20 @@ void begin() {
     server.on("/control/toggle", HTTP_POST, handleControlToggle);
     server.onNotFound(handleNotFound);
     server.begin();
+    serverListening = true;
+}
+
+// Siehe web_export_server.h - gibt Port 80 fuer die WLAN-Einrichtung per
+// Smartphone (wifi_portal.cpp) frei. Nur bei pausiertem NetTask aufrufen
+// (sonst liefe update()/handleClient() parallel auf Core 0 weiter).
+// Bewusst nur server.stop()/server.begin() statt begin() - die Routen
+// bleiben registriert und duerfen nicht doppelt angelegt werden.
+void suspendForSetupPortal() {
+    if (serverListening) server.stop();
+}
+
+void resumeAfterSetupPortal() {
+    if (serverListening) server.begin();
 }
 
 void update() {

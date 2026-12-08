@@ -667,6 +667,29 @@ static const char* const I18N_DE[] = {
 
     "Frohe Weihnachten!",
     "Frohes neues Jahr!",
+
+    // WLAN-Einrichtung per Smartphone (wifi_portal.cpp)
+    "WLAN-Einrichtung per Handy",
+    "Verbinde dein Handy oder deinen Computer mit diesem WLAN:",
+    "Die Einrichtungsseite öffnet sich von selbst. Falls nicht, öffne diese Adresse im Browser:",
+    "Am Display einrichten",
+    "Flightradar einrichten",
+    "WLAN-Netzwerk",
+    "Netzwerk auswählen...",
+    "Anderes / verstecktes Netzwerk...",
+    "Netzwerkname",
+    "Erneut suchen",
+    "Es werden nur 2,4-GHz-Netzwerke unterstützt.",
+    "Passwort",
+    "Passwort anzeigen",
+    "Deine Adresse (optional)",
+    "Straße, Ort und Land oder Koordinaten wie 48.137, 11.575. Das Display sucht die Adresse, sobald es online ist; das Ergebnis bestätigst du dann am Touchscreen.",
+    "Speichern und verbinden",
+    "Bitte wähle ein WLAN-Netzwerk aus.",
+    "WLAN-Passwörter haben mindestens 8 Zeichen.",
+    "Verbindung zu diesem Netzwerk fehlgeschlagen. Bitte Netzwerk und Passwort prüfen.",
+    "Gespeichert",
+    "Das Display verbindet sich jetzt mit deinem WLAN. Bitte am Display weitermachen. Dein Handy kannst du wieder mit deinem gewohnten WLAN verbinden.",
 };
 
 static_assert(sizeof(I18N_DE) / sizeof(I18N_DE[0]) == (size_t)StringId::COUNT,

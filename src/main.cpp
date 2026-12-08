@@ -5,7 +5,7 @@
 #include <SD.h>
 #include <WiFi.h>
 #include <time.h>
-#include <qrcode.h>
+#include "qrcode_ricmoo.h"
 #include "ui_theme.h"
 
 #include "config.h"
@@ -28,6 +28,8 @@
 #include "touch_input.h"
 #include "calibration_screen.h"
 #include "wifi_setup_screen.h"
+#include "wifi_portal.h"
+#include "address_search_screen.h"
 #include "wifi_manage_screen.h"
 #include "menu_screen.h"
 #include "radar_theme_screen.h"
@@ -2058,7 +2060,14 @@ void setup() {
         // richtigen Sprache) und NACH dem WLAN-Verbindungsversuch weiter
         // oben (die Adresssuche braucht eine Internetverbindung) -
         // ueberspringbar, siehe first_run_location_screen.cpp.
-        FirstRunLocationScreen::run(tft);
+        // Wurde bei der WLAN-Einrichtung per Smartphone (wifi_portal.cpp)
+        // bereits eine Adresse eingegeben, wird diese direkt gesucht und am
+        // Touchscreen bestaetigt - der Hinweis-Screen entfaellt dann. Bei
+        // Abbruch dort kommt er wie bisher.
+        String phoneAddress = WifiPortal::takePendingAddress();
+        if (phoneAddress.length() == 0 || !AddressSearchScreen::runWithAddress(tft, phoneAddress)) {
+            FirstRunLocationScreen::run(tft);
+        }
         // Abschluss-Screen: bestaetigt das Ende der Ersteinrichtung, nennt
         // den SD-Ordner mit allen gespeicherten Daten und weist auf den
         // automatischen WLAN-Verbindungsaufbau ab dem naechsten Start hin.

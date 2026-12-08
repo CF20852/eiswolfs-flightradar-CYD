@@ -667,6 +667,29 @@ static const char* const I18N_ES[] = {
 
     "¡Feliz Navidad!",
     "¡Feliz Año Nuevo!",
+
+    // WLAN-Einrichtung per Smartphone (wifi_portal.cpp)
+    "Configurar WiFi con el móvil",
+    "En tu móvil u ordenador, conéctate a esta red WiFi:",
+    "La página de configuración se abre sola. Si no, abre esta dirección en el navegador:",
+    "Configurar en pantalla",
+    "Configuración de Flightradar",
+    "Red WiFi",
+    "Elige una red...",
+    "Otra red / red oculta...",
+    "Nombre de la red",
+    "Buscar de nuevo",
+    "Solo se admiten redes de 2,4 GHz.",
+    "Contraseña",
+    "Mostrar contraseña",
+    "Tu dirección (opcional)",
+    "Calle, ciudad y país, o coordenadas como 48.137, 11.575. La pantalla busca la dirección en cuanto está conectada; después confirmas el resultado en la pantalla táctil.",
+    "Guardar y conectar",
+    "Elige una red WiFi.",
+    "Las contraseñas WiFi tienen al menos 8 caracteres.",
+    "No se pudo conectar a esta red. Comprueba la red y la contraseña.",
+    "Guardado",
+    "La pantalla se está conectando a tu WiFi. Continúa en la pantalla. Puedes volver a conectar tu móvil a tu WiFi habitual.",
 };
 
 static_assert(sizeof(I18N_ES) / sizeof(I18N_ES[0]) == (size_t)StringId::COUNT,

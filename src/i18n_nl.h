@@ -669,6 +669,29 @@ static const char* const I18N_NL[] = {
 
     "Fijne Kerstdagen!",
     "Gelukkig Nieuwjaar!",
+
+    // WLAN-Einrichtung per Smartphone (wifi_portal.cpp)
+    "WiFi instellen via telefoon",
+    "Verbind je telefoon of computer met dit WiFi-netwerk:",
+    "De instellingspagina opent vanzelf. Zo niet, open dan dit adres in de browser:",
+    "Op dit scherm instellen",
+    "Flightradar instellen",
+    "WiFi-netwerk",
+    "Kies een netwerk...",
+    "Ander / verborgen netwerk...",
+    "Netwerknaam",
+    "Opnieuw zoeken",
+    "Alleen 2,4 GHz-netwerken worden ondersteund.",
+    "Wachtwoord",
+    "Wachtwoord tonen",
+    "Je adres (optioneel)",
+    "Straat, plaats en land, of coördinaten zoals 48.137, 11.575. Het display zoekt het adres op zodra het online is; daarna bevestig je het resultaat op het touchscreen.",
+    "Opslaan en verbinden",
+    "Kies een WiFi-netwerk.",
+    "WiFi-wachtwoorden hebben minstens 8 tekens.",
+    "Kan geen verbinding maken met dit netwerk. Controleer het netwerk en het wachtwoord.",
+    "Opgeslagen",
+    "Het display maakt nu verbinding met je WiFi. Ga verder op het display. Je kunt je telefoon weer met je gewone WiFi verbinden.",
 };
 
 static_assert(sizeof(I18N_NL) / sizeof(I18N_NL[0]) == (size_t)StringId::COUNT,

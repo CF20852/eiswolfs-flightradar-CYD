@@ -11,6 +11,8 @@
 #include <ArduinoJson.h>
 #include <cstring>
 #include "ui_theme.h"
+#include "menu_screen.h"
+#include <cstdlib>
 
 namespace AddressSearchScreen {
 
@@ -820,10 +822,82 @@ int runCandidatePickScreen(TFT_eSPI& tft, const GeocodeCandidate* candidates, ui
     }
 }
 
-bool run(TFT_eSPI& tft) {
+namespace {
+    // Erkennt direkt eingegebene Koordinaten wie "48.137, 11.575" oder
+    // "48.137 11.575" (Dezimalgrad) - dann ist keine Geokodierung noetig.
+    // Wird nur fuer Adressen aus der WLAN-Einrichtung per Smartphone
+    // genutzt (wifi_portal.cpp), deren Hinweistext diese Form anbietet.
+    bool parseCoordinates(const String& text, double& lat, double& lon) {
+        String s = text;
+        s.trim();
+        if (s.length() == 0 || s.length() > 60) return false;
+        int sep = s.indexOf(',');
+        if (sep < 0) sep = s.indexOf(' ');
+        if (sep <= 0) return false;
+        String a = s.substring(0, sep);
+        String b = s.substring(sep + 1);
+        a.trim();
+        b.trim();
+        if (a.length() == 0 || b.length() == 0) return false;
+        char* endA = nullptr;
+        char* endB = nullptr;
+        lat = strtod(a.c_str(), &endA);
+        lon = strtod(b.c_str(), &endB);
+        if (endA == a.c_str() || *endA != '\0') return false;
+        if (endB == b.c_str() || *endB != '\0') return false;
+        // So formuliert, dass auch NaN durchfaellt.
+        if (!(lat >= -90.0 && lat <= 90.0)) return false;
+        if (!(lon >= -180.0 && lon <= 180.0)) return false;
+        if (lat == 0.0 && lon == 0.0) return false;
+        return true;
+    }
+
+    // Neues Preset anlegen und sofort aktivieren (gleiches Verhalten wie
+    // bisher am Ende von run(), siehe Alex' Feedback dort).
+    bool addAndActivate(double lat, double lon, const String& name) {
+        if (!LocationPresets::addPreset(lat, lon, name)) return false;
+        LocationPresets::setActiveIndex((int8_t)(LocationPresets::count() - 1));
+        return true;
+    }
+}
+
+bool runWithAddress(TFT_eSPI& tft, const String& initialAddress) {
+    String pending = initialAddress;
+    pending.trim();
+    const bool fromPhone = pending.length() > 0;
+
+    if (fromPhone) {
+        // Alle Preset-Plaetze belegt: Hinweis statt stillem Fehlschlag (die
+        // Tastatur-Variante run() wird nur angeboten, wenn noch Platz ist,
+        // siehe location_presets_screen.cpp - beim Weg ueber das Smartphone
+        // gibt es diese Vorpruefung nicht).
+        if (LocationPresets::count() >= LocationPresets::MAX_PRESETS) {
+            MenuScreen::showInfoScreen(tft, I18n::t(StringId::ADDRESS_SEARCH_TITLE),
+                                       I18n::t(StringId::LOCATION_PRESETS_FULL),
+                                       UiTheme::accentColor(tft), I18n::t(StringId::OK));
+            return false;
+        }
+        double lat = 0, lon = 0;
+        if (parseCoordinates(pending, lat, lon)) {
+            return addAndActivate(lat, lon, runNameKeypad(tft));
+        }
+    }
+
+    String lastAddress;
+    bool retrySameAddress = false;
     while (true) {
-        String address = runAddressKeyboard(tft);
+        String address;
+        if (retrySameAddress) {
+            address = lastAddress;
+            retrySameAddress = false;
+        } else if (pending.length() > 0) {
+            address = pending;
+            pending = String();
+        } else {
+            address = runAddressKeyboard(tft);
+        }
         if (address.length() == 0) return false;
+        lastAddress = address;
 
         tft.fillScreen(TFT_BLACK);
         tft.setTextDatum(MC_DATUM);
@@ -837,6 +911,10 @@ bool run(TFT_eSPI& tft) {
 
         if (result == GeocodeResult::NetworkError) {
             if (!showErrorRetry(tft, StringId::ADDRESS_SEARCH_ERROR)) return false;
+            // Adresse vom Smartphone: bei einem Netzwerkfehler dieselbe
+            // Adresse erneut suchen, statt sie auf der Bildschirmtastatur
+            // neu tippen zu lassen. Bei der Tastatur-Variante wie bisher.
+            retrySameAddress = fromPhone;
             continue;
         }
         if (result == GeocodeResult::NoResults) {
@@ -858,13 +936,15 @@ bool run(TFT_eSPI& tft) {
         if (choice == 0) continue;
 
         String name = runNameKeypad(tft);
-        if (!LocationPresets::addPreset(lat, lon, name)) return false;
         // Neu angelegtes Preset sofort aktivieren - sonst blieb z.B. der
         // automatische IP-Standort aktiv, obwohl gerade extra eine genauere
         // Adresse eingegeben wurde (siehe Alex' Feedback).
-        LocationPresets::setActiveIndex((int8_t)(LocationPresets::count() - 1));
-        return true;
+        return addAndActivate(lat, lon, name);
     }
+}
+
+bool run(TFT_eSPI& tft) {
+    return runWithAddress(tft, String());
 }
 
 }

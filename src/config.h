@@ -36,7 +36,10 @@ namespace Config {
     // (kleiner QR-Code unten auf den OTA-Screens) garantiert denselben
     // Text kodieren, statt die URL an zwei Stellen im Code zu duplizieren
     // und dadurch auseinanderlaufen zu koennen.
-    constexpr const char* GITHUB_REPO_URL = "https://github.com/Eiswolf-BG/eiswolfs-flightradar-CYD";
+    // Fork mit WLAN-Einrichtung per Smartphone + Arduino-IDE-Build (Original:
+    // github.com/Eiswolf-BG/eiswolfs-flightradar-CYD). Ziel der QR-Codes auf
+    // dem Ueber- und den OTA-Screens - dort liegen die Updates dieses Forks.
+    constexpr const char* GITHUB_REPO_URL = "https://github.com/CF20852/eiswolfs-flightradar-CYD";
 
     // Display-Helligkeit (Menue > System > Helligkeit), in Prozent.
     // MIN bewusst nicht 0 - ein komplett dunkles Display koennte sonst wie
@@ -115,7 +118,7 @@ namespace Config {
     // verlangen einen aussagekraeftigen User-Agent statt des HTTPClient-
     // Standardwerts, siehe https://operations.osmfoundation.org/policies/nominatim/.
     constexpr const char* NOMINATIM_HOST = "nominatim.openstreetmap.org";
-    constexpr const char* NOMINATIM_USER_AGENT = "EiswolfsFlightradarCYD (github.com/Eiswolf-BG/eiswolfs-flightradar-CYD)";
+    constexpr const char* NOMINATIM_USER_AGENT = "EiswolfsFlightradarCYD (github.com/CF20852/eiswolfs-flightradar-CYD)";
 
     // Der eingebaute GPS-Steckverbinder dieses Boards (4-poliger JST-
     // Header, beschriftet VIN/TX/RX/GND - auf manchen Board-Revisionen

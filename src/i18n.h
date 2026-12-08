@@ -1523,6 +1523,32 @@ enum class StringId : uint16_t {
     SEASONAL_GREETING_A,
     SEASONAL_GREETING_B,
 
+    // WLAN-Einrichtung per Smartphone (wifi_portal.cpp): Access Point
+    // "Flightradar-XXXX" mit Einrichtungsseite unter 192.168.4.1.
+    // WIFI_PORTAL_* erscheinen auf dem Display, WEB_SETUP_* auf der
+    // Webseite im Browser des Smartphones.
+    WIFI_PORTAL_TITLE,
+    WIFI_PORTAL_STEP1,
+    WIFI_PORTAL_STEP2,
+    WIFI_PORTAL_ON_SCREEN_BTN,
+    WEB_SETUP_TITLE,
+    WEB_SETUP_NETWORK_LABEL,
+    WEB_SETUP_CHOOSE_NETWORK,
+    WEB_SETUP_OTHER_NETWORK,
+    WEB_SETUP_NETWORK_NAME,
+    WEB_SETUP_RESCAN,
+    WEB_SETUP_24GHZ_HINT,
+    WEB_SETUP_PASSWORD_LABEL,
+    WEB_SETUP_SHOW_PASSWORD,
+    WEB_SETUP_ADDRESS_LABEL,
+    WEB_SETUP_ADDRESS_HINT,
+    WEB_SETUP_SAVE_BTN,
+    WEB_SETUP_ERR_NO_NETWORK,
+    WEB_SETUP_ERR_PASSWORD,
+    WEB_SETUP_ERR_CONNECT,
+    WEB_SETUP_SAVED_TITLE,
+    WEB_SETUP_SAVED_BODY,
+
     COUNT
 };
 

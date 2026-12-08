@@ -34,7 +34,7 @@
 #include "location_presets_screen.h"
 #include "weather.h"
 #include "ui_theme.h"
-#include <qrcode.h>
+#include "qrcode_ricmoo.h"
 #include <math.h>
 #include <time.h>
 #include <cctype>

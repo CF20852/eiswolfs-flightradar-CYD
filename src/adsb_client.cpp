@@ -252,7 +252,7 @@ FetchResult fetch(double homeLat, double homeLon, float radiusKm,
     // (~900ms laut Messung, siehe Chat) passt komfortabel in
     // ADSB_HTTP_TIMEOUT_MS und den Fetch-Zyklus.
     http.setReuse(false);
-    http.setUserAgent("EiswolfsFlightradarCYD/1.0 (+https://github.com/Eiswolf-BG/eiswolfs-flightradar-CYD)");
+    http.setUserAgent("EiswolfsFlightradarCYD/1.0 (+https://github.com/CF20852/eiswolfs-flightradar-CYD)");
     http.addHeader("Accept", "application/json");
     // TESTWEISE - Backoff-Logik in net_task.cpp respektiert einen vom
     // Server mitgeschickten "Retry-After"-Header bei HTTP 429, statt nur
