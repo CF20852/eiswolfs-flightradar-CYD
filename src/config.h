@@ -153,7 +153,7 @@ namespace Config {
     // vereinzelten HTTP 429 von adsb.lol etwas serverfreundlicher, aber
     // bewusst nicht weiter als 10s, damit der Radar noch reaktionsschnell
     // bleibt (Trade-off dokumentiert, siehe Bericht an Alex).
-    constexpr uint32_t FETCH_INTERVAL_MS = 10000;
+    constexpr uint32_t FETCH_INTERVAL_MS = 15000;
     // Obergrenze fuers exponentielle Backoff nach HTTP 429 (siehe
     // net_task.cpp), damit sich das Intervall nicht unbegrenzt aufschaukelt -
     // auf 2 Minuten gesenkt (Auftrag "Backoff-Fix" nach anhaltendem 429 bei
