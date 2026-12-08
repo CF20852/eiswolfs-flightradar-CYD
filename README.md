@@ -15,7 +15,7 @@ altitude/speed/model/route details and a proximity LED alert.
 
 > **About this fork:** this version adds WiFi setup from your phone and Arduino IDE builds, and takes its OTA updates from this repository's releases. The Web Flasher below installs the *original* project's firmware, without these additions - to get this version, build it with the Arduino IDE or PlatformIO (Options 2 and 3).
 
-You can flash the firmware directly from your browser to your CYD display without installing any development tools — just open the [Web Flasher](https://eiswolf-bg.github.io/eiswolfs-flightradar-CYD/) (requires Chrome, Edge, or Opera).
+You can flash the firmware directly from your browser to your CYD display without installing any development tools — just open the [Web Flasher](https://cf20852.github.io/eiswolfs-flightradar-CYD/) (requires Chrome, Edge, or Opera).
 
 ### Option 1: Quick Web Installation (Recommended)
 1. Connect your "Cheap Yellow Display" to your computer using a USB cable.
