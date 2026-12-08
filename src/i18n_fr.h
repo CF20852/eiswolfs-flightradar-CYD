@@ -690,6 +690,11 @@ static const char* const I18N_FR[] = {
     "Impossible de se connecter à ce réseau. Vérifiez le réseau et le mot de passe.",
     "Enregistré",
     "L'écran se connecte maintenant à votre WiFi. Veuillez continuer sur l'écran. Vous pouvez reconnecter votre téléphone à votre WiFi habituel.",
+
+    // FlyItalyADSB-API-Schluessel (wifi_portal.cpp)
+    "Clé API FlyItalyADSB (facultatif)",
+    "Clé gratuite sur flyitalyadsb.com - collez-la ici. Avec une clé, l'écran obtient ses données de vol auprès de FlyItalyADSB (quota de requêtes dédié) au lieu d'adsb.lol, qui peut refuser des requêtes en cas de forte charge.",
+    "Clé enregistrée - laisser vide pour la conserver",
 };
 
 static_assert(sizeof(I18N_FR) / sizeof(I18N_FR[0]) == (size_t)StringId::COUNT,

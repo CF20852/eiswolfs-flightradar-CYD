@@ -9,7 +9,7 @@ namespace SettingsStore {
 namespace {
     uint8_t rangeIdx = Config::DEFAULT_RANGE_INDEX;
     uint8_t adsbSourceIdx = Config::DEFAULT_ADSB_SOURCE_INDEX;
-    bool inverted = false; // Dieses Board braucht invertDisplay(true) fuer korrekte Farben (siehe main.cpp)
+    bool inverted = false; // CF20852s Boards brauchen invertDisplay(false) fuer korrekte Farben
     // AUS per Default - Tischmontage (180 Grad) ist ein bewusstes Opt-in
     // ueber Menue > System > Anzeige, siehe settings_store.h.
     bool rotated180 = false;
@@ -92,6 +92,11 @@ namespace {
     // "host:port" als ein Feld, siehe Kommentar in settings_store.h.
     char mqttBrokerBuf[64] = {0};
     char mqttUserBuf[33] = {0};
+    // API-Schluessel fuer die Datenquelle FlyItalyADSB (siehe
+    // Config::ADSB_SOURCE_FLYITALY) - eingegeben auf der WLAN-
+    // Einrichtungsseite (wifi_portal.cpp). Wie die WLAN-Passwoerter im
+    // Klartext auf der SD-Karte.
+    char flyItalyKeyBuf[Config::FLYITALY_KEY_MAX_LEN + 1] = {0};
     char mqttPassBuf[33] = {0};
     bool ntfyPushOn = false;
     char ntfyPushTopicBuf[48] = {0};
@@ -264,6 +269,9 @@ namespace {
         } else if (key == "mqtt_broker") {
             strncpy(mqttBrokerBuf, value.c_str(), sizeof(mqttBrokerBuf) - 1);
             mqttBrokerBuf[sizeof(mqttBrokerBuf) - 1] = 0;
+        } else if (key == "flyitaly_key") {
+            strncpy(flyItalyKeyBuf, value.c_str(), sizeof(flyItalyKeyBuf) - 1);
+            flyItalyKeyBuf[sizeof(flyItalyKeyBuf) - 1] = 0;
         } else if (key == "mqtt_user") {
             strncpy(mqttUserBuf, value.c_str(), sizeof(mqttUserBuf) - 1);
             mqttUserBuf[sizeof(mqttUserBuf) - 1] = 0;
@@ -387,6 +395,7 @@ void save() {
     f.printf("mqtt_enabled=%d\n", mqttOn ? 1 : 0);
     f.printf("mqtt_broker=%s\n", mqttBrokerBuf);
     f.printf("mqtt_user=%s\n", mqttUserBuf);
+    f.printf("flyitaly_key=%s\n", flyItalyKeyBuf);
     f.printf("mqtt_pass=%s\n", mqttPassBuf);
     f.printf("ntfy_push_enabled=%d\n", ntfyPushOn ? 1 : 0);
     f.printf("ntfy_flight_stories_enabled=%d\n", ntfyFlightStoriesOn ? 1 : 0);
@@ -741,6 +750,14 @@ String mqttBroker() { return String(mqttBrokerBuf); }
 void setMqttBroker(const String& hostPort) {
     strncpy(mqttBrokerBuf, hostPort.c_str(), sizeof(mqttBrokerBuf) - 1);
     mqttBrokerBuf[sizeof(mqttBrokerBuf) - 1] = 0;
+    save();
+}
+
+String flyItalyApiKey() { return String(flyItalyKeyBuf); }
+
+void setFlyItalyApiKey(const String& apiKey) {
+    strncpy(flyItalyKeyBuf, apiKey.c_str(), sizeof(flyItalyKeyBuf) - 1);
+    flyItalyKeyBuf[sizeof(flyItalyKeyBuf) - 1] = 0;
     save();
 }
 

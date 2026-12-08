@@ -15,7 +15,7 @@ altitude/speed/model/route details and a proximity LED alert.
 
 > **About this fork:** this version adds WiFi setup from your phone and Arduino IDE builds, and takes its OTA updates from this repository's releases. The Web Flasher below installs the *original* project's firmware, without these additions - to get this version, build it with the Arduino IDE or PlatformIO (Options 2 and 3).
 
-You can flash the firmware directly from your browser to your CYD display without installing any development tools — just open the [Web Flasher](https://cf20852.github.io/eiswolfs-flightradar-CYD/) (requires Chrome, Edge, or Opera).
+You can flash the firmware directly from your browser to your CYD display without installing any development tools — just open the [Web Flasher](https://eiswolf-bg.github.io/eiswolfs-flightradar-CYD/) (requires Chrome, Edge, or Opera).
 
 ### Option 1: Quick Web Installation (Recommended)
 1. Connect your "Cheap Yellow Display" to your computer using a USB cable.
@@ -242,7 +242,7 @@ A few more events can trigger their own notification, each with its own switch: 
 - **WiFi Manager** - see below.
 - **OTA firmware updates over WiFi** - see below.
 - **Weather Icon** - see below.
-- **Connection status** (**Menu → System → Tools → "Connection status"**) - a diagnostic screen showing the number of currently tracked aircraft, time since the last successful ADS-B data fetch, the result of the last fetch attempt (success, timeout, or error code), and a simple green/yellow/red status derived from how stale the data currently is. Updates live while the screen is open. A selectable list lets you manually pick the ADS-B data source (adsb.lol or adsb.fi) in case one of them has trouble - a dot next to each entry shows which one is currently active, and tapping an entry switches to it directly.
+- **Connection status** (**Menu → System → Tools → "Connection status"**) - a diagnostic screen showing the number of currently tracked aircraft, time since the last successful ADS-B data fetch, the result of the last fetch attempt (success, timeout, or error code), and a simple green/yellow/red status derived from how stale the data currently is. Updates live while the screen is open. A selectable list lets you manually pick the ADS-B data source (adsb.lol, adsb.fi or FlyItalyADSB - see below) in case one of them has trouble - a dot next to each entry shows which one is currently active, and tapping an entry switches to it directly.
 - **System status** (**Menu → System → Tools → "System Status"**) - a second diagnostic screen showing live WiFi signal strength (RSSI), free heap memory, the largest contiguous free memory block (with a "?" info button explaining why that number matters separately from plain free heap), how long the most recent ADS-B fetch took in milliseconds, and the current Performance Auto-Tuning level (see below). Updates live while the screen is open.
 - **Performance Auto-Tuning** (**Menu → System → Display → Radar Display**, on by default) - automatically and gradually reduces render load in up to 3 steps (first the weather visual effect, then the sweep animation's comet-tail, then aircraft silhouette detail) whenever sluggishness or tight memory is detected - based on sweep-timing, free heap, and the largest contiguous free memory block, the same figures shown on the System Status screen. Automatically steps back down again once things recover, with some hysteresis so it doesn't flip back and forth. Purely visual - never affects the actual flight data. Can be turned off entirely if you'd rather always have full detail.
 - **Menu structure** - the Flight Options menu is grouped into category buttons: Lists (Aircraft List, Watchlist), Stats & Logbook, LED Alerts, Display Filters (airline filter, ground vehicles, helicopters only, low-altitude only), and a direct Location Presets button. The System menu has its own Display/Tools categories.
@@ -261,6 +261,14 @@ When the device needs a WiFi network (first start, or **Menu → WiFi/Network �
 The device then connects to your WiFi. If the address was entered, it is looked up on OpenStreetMap as soon as the device is online; you confirm the result (or pick from several matches) on the touchscreen, and it is saved and activated as a Location Preset. You can also enter coordinates such as `48.137, 11.575` instead of an address. If the connection fails, the setup page comes back with an error message and your entries still filled in.
 
 Prefer to do it on the device? Tap **Set up on this screen** to use the on-screen keyboard as before.
+
+#### 🔑 FlyItalyADSB as data source (optional)
+adsb.lol is free but limits requests depending on its load, so you may see HTTP 429 errors (Menu → System → Tools → Connection status), especially with several devices on one internet connection. [FlyItalyADSB](https://flyitalyadsb.com/en/dati/api/) gives each API key its own quota (free plan: 30 requests per minute and 300,000 per month - enough for one device; the device asks about every 10 seconds).
+
+1. Get a free key on flyitalyadsb.com (you enter your email address and receive the key).
+2. Paste it into the **FlyItalyADSB API key** field on the WiFi setup page (see above) and save. Once the device is connected, it stores the key and switches its data source to FlyItalyADSB.
+
+To add or change the key later, open the setup page again via **Menu → WiFi/Network → Add**, choose your current network (re-enter its password) and paste the key; leaving the field blank keeps the saved key. You can switch between adsb.lol, adsb.fi and FlyItalyADSB at any time under **Connection status**. If FlyItalyADSB is selected without a saved key, Connection status shows error 401.
 
 #### 📶 WiFi Manager (up to 3 saved networks)
 Under **Menu → WiFi/Network** you can save up to 3 WiFi networks at once. On boot, the device automatically connects to whichever one it can currently see.

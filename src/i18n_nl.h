@@ -692,6 +692,11 @@ static const char* const I18N_NL[] = {
     "Kan geen verbinding maken met dit netwerk. Controleer het netwerk en het wachtwoord.",
     "Opgeslagen",
     "Het display maakt nu verbinding met je WiFi. Ga verder op het display. Je kunt je telefoon weer met je gewone WiFi verbinden.",
+
+    // FlyItalyADSB-API-Schluessel (wifi_portal.cpp)
+    "FlyItalyADSB API-sleutel (optioneel)",
+    "Gratis sleutel van flyitalyadsb.com - plak hem hier. Met een sleutel haalt het display de vluchtgegevens bij FlyItalyADSB (eigen verzoekquotum) in plaats van bij adsb.lol, dat bij drukte verzoeken kan weigeren.",
+    "Sleutel opgeslagen - laat leeg om hem te behouden",
 };
 
 static_assert(sizeof(I18N_NL) / sizeof(I18N_NL[0]) == (size_t)StringId::COUNT,

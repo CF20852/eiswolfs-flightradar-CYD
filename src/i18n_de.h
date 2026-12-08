@@ -690,6 +690,11 @@ static const char* const I18N_DE[] = {
     "Verbindung zu diesem Netzwerk fehlgeschlagen. Bitte Netzwerk und Passwort prüfen.",
     "Gespeichert",
     "Das Display verbindet sich jetzt mit deinem WLAN. Bitte am Display weitermachen. Dein Handy kannst du wieder mit deinem gewohnten WLAN verbinden.",
+
+    // FlyItalyADSB-API-Schluessel (wifi_portal.cpp)
+    "FlyItalyADSB-API-Schlüssel (optional)",
+    "Kostenloser Schlüssel von flyitalyadsb.com - hier einfügen. Mit Schlüssel holt das Display die Flugdaten von FlyItalyADSB (eigenes Anfragekontingent) statt von adsb.lol, das bei hoher Last Anfragen ablehnen kann.",
+    "Schlüssel gespeichert - leer lassen, um ihn zu behalten",
 };
 
 static_assert(sizeof(I18N_DE) / sizeof(I18N_DE[0]) == (size_t)StringId::COUNT,

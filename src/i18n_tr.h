@@ -690,6 +690,11 @@ static const char* const I18N_TR[] = {
     "Bu ağa bağlanılamadı. Lütfen ağı ve şifreyi kontrol edin.",
     "Kaydedildi",
     "Ekran şimdi WiFi ağınıza bağlanıyor. Lütfen ekranda devam edin. Telefonunuzu yeniden her zamanki WiFi ağınıza bağlayabilirsiniz.",
+
+    // FlyItalyADSB-API-Schluessel (wifi_portal.cpp)
+    "FlyItalyADSB API anahtarı (isteğe bağlı)",
+    "flyitalyadsb.com'dan ücretsiz anahtar - buraya yapıştırın. Anahtarla ekran uçuş verilerini, yoğunlukta istekleri reddedebilen adsb.lol yerine FlyItalyADSB'den (kendi istek kotasıyla) alır.",
+    "Anahtar kayıtlı - korumak için boş bırakın",
 };
 
 static_assert(sizeof(I18N_TR) / sizeof(I18N_TR[0]) == (size_t)StringId::COUNT,

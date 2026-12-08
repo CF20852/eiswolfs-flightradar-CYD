@@ -323,6 +323,12 @@ namespace SettingsStore {
     String mqttPassword();
     void setMqttPassword(const String& pass);
 
+    // API-Schluessel fuer die Datenquelle FlyItalyADSB (Config::
+    // ADSB_SOURCE_FLYITALY), eingegeben auf der WLAN-Einrichtungsseite
+    // (wifi_portal.cpp). Leer = kein Schluessel hinterlegt.
+    String flyItalyApiKey();
+    void setFlyItalyApiKey(const String& apiKey);
+
     // Optionale Push-Benachrichtigung ueber den kostenlosen, anmeldefreien
     // Dienst ntfy.sh (siehe ntfy_push.h/ntfy_push_screen.cpp) bei Notfall-
     // Squawk oder Watchlist-Treffer - AUS per Default. ntfyPushTopic() ist

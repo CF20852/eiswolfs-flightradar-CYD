@@ -6,7 +6,7 @@ namespace Config {
     // CLAUDE.md-Workflow "Standard-Workflow: Push & Release") - erscheint
     // im Info-Screen (Menue > System > Info) und muss zum jeweiligen
     // Git-Tag passen.
-    constexpr const char* APP_VERSION = "7.1.0";
+    constexpr const char* APP_VERSION = "7.2.0";
 
     // ESP32-Task-Watchdog-Timeout fuer IDLE0/IDLE1 (siehe main.cpp::setup(),
     // esp_task_wdt_init()) - Standardwert des Arduino-Core ist ca. 5s. Auf
@@ -153,7 +153,7 @@ namespace Config {
     // vereinzelten HTTP 429 von adsb.lol etwas serverfreundlicher, aber
     // bewusst nicht weiter als 10s, damit der Radar noch reaktionsschnell
     // bleibt (Trade-off dokumentiert, siehe Bericht an Alex).
-    constexpr uint32_t FETCH_INTERVAL_MS = 15000;
+    constexpr uint32_t FETCH_INTERVAL_MS = 10000;
     // Obergrenze fuers exponentielle Backoff nach HTTP 429 (siehe
     // net_task.cpp), damit sich das Intervall nicht unbegrenzt aufschaukelt -
     // auf 2 Minuten gesenkt (Auftrag "Backoff-Fix" nach anhaltendem 429 bei
@@ -198,22 +198,37 @@ namespace Config {
     // wiederholt DNS-Fehler - insgesamt zu unzuverlaessig als dritte
     // Auswahl. Die beiden verbleibenden Quellen (adsb.lol/adsb.fi)
     // brauchen keine Registrierung und liefern live verifiziert Daten.
-    constexpr uint8_t ADSB_SOURCE_COUNT = 2;
+    // FlyItalyADSB (dritte Quelle, Fork CF20852): braucht einen kostenlosen
+    // API-Schluessel (per E-Mail auf flyitalyadsb.com), der im Header
+    // "X-Api-Key" mitgeschickt wird - eingegeben auf der WLAN-
+    // Einrichtungsseite (wifi_portal.cpp), gespeichert als "flyitaly_key"
+    // in config.txt. Eigenes Kontingent pro Schluessel (kostenlos: 30
+    // Anfragen/Minute, 300.000/Monat, Radius bis 500 km) statt des
+    // lastabhaengigen IP-Limits von adsb.lol. Natives Format: "/v2/lat/
+    // {lat}/lon/{lon}/dist/{km}" - Radius in km (passt zu radiusKm in
+    // adsb_client.cpp), Antwort mit "ac"-Array im readsb-Format.
+    constexpr uint8_t ADSB_SOURCE_COUNT = 3;
+    constexpr uint8_t ADSB_SOURCE_FLYITALY = 2;
     constexpr const char* ADSB_SOURCE_HOSTS[ADSB_SOURCE_COUNT] = {
-        "api.adsb.lol", "opendata.adsb.fi"
+        "api.adsb.lol", "opendata.adsb.fi", "api.flyitalyadsb.com"
     };
     // Pfad-Praefix VOR "/v2/lat/..." - bei adsb.lol leer, bei adsb.fi
     // zusaetzlich "/api" (live mit HTTP 400 bestaetigt: ohne dieses
     // Praefix lehnt adsb.fi die Anfrage ab, siehe Testprotokoll).
     constexpr const char* ADSB_SOURCE_PATH_PREFIXES[ADSB_SOURCE_COUNT] = {
-        "", "/api"
+        "", "/api", ""
     };
     constexpr const char* ADSB_SOURCE_ARRAY_KEYS[ADSB_SOURCE_COUNT] = {
-        "\"ac\":", "\"aircraft\":"
+        "\"ac\":", "\"aircraft\":", "\"ac\":"
     };
     constexpr const char* ADSB_SOURCE_NAMES[ADSB_SOURCE_COUNT] = {
-        "adsb.lol", "adsb.fi"
+        "adsb.lol", "adsb.fi", "FlyItalyADSB"
     };
+    // true = Quelle braucht den FlyItalyADSB-API-Schluessel (X-Api-Key)
+    constexpr bool ADSB_SOURCE_NEEDS_KEY[ADSB_SOURCE_COUNT] = {
+        false, false, true
+    };
+    constexpr unsigned int FLYITALY_KEY_MAX_LEN = 127;
     constexpr uint8_t DEFAULT_ADSB_SOURCE_INDEX = 0; // adsb.lol bleibt Standard
 
     // Wetter-Icon im Header (siehe weather.cpp) - deutlich seltener

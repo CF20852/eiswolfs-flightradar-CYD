@@ -291,6 +291,10 @@ Damit das so bleibt:
 - **OTA-Updates kommen aus diesem Fork** (`CF20852/eiswolfs-flightradar-CYD`, siehe
   `RELEASES_API_URL` in `ota_update.cpp`), nicht aus dem Original-Repo.
   Releases dafuer (inkl. `firmware.bin`-Asset) im Fork anlegen.
+- **Dritte ADS-B-Quelle FlyItalyADSB** (`Config::ADSB_SOURCE_FLYITALY`):
+  braucht `X-Api-Key` (aus `SettingsStore::flyItalyApiKey()`, Eingabe nur
+  auf der WLAN-Einrichtungsseite). Ohne Schluessel fragt `adsb_client.cpp`
+  gar nicht erst an (meldet 401).
 - **ESP-IDF-Makros:** Eigene Konstanten nicht wie IDF-Makros benennen
   (z.B. `MAX_SSID_LEN`, `MAX_PASSPHRASE_LEN` aus `esp_wifi_types.h`) -
   der Praeprozessor ersetzt sie sonst und der Build bricht ab.

@@ -2,6 +2,7 @@
 #include "wifi_manager.h"
 #include "net_task.h"
 #include "web_export_server.h"
+#include "settings_store.h"
 #include "menu_screen.h"
 #include "touch_input.h"
 #include "menu_stars.h"
@@ -26,6 +27,7 @@ namespace {
     constexpr unsigned int PASS_MAX_CHARS = 63;     // WPA2-Passphrase, siehe NetworkEntry::pass in wifi_manager.cpp
     constexpr unsigned int PASS_MIN_CHARS = 8;
     constexpr unsigned int ADDRESS_MAX_CHARS = 120;
+    constexpr unsigned int KEY_MAX_CHARS = Config::FLYITALY_KEY_MAX_LEN;
 
     // Wartezeit zwischen der "Gespeichert"-Antwort an das Handy und dem
     // Abschalten des Access Points - sonst kommt die Bestaetigungsseite
@@ -45,6 +47,7 @@ namespace {
         String ssid;
         String password;
         String address;
+        String apiKey;     // FlyItalyADSB-API-Schluessel (optional)
         bool hidden;
         const char* error;
         FormState() : hidden(false), error(nullptr) {}
@@ -277,6 +280,23 @@ namespace {
         h += tr(StringId::WEB_SETUP_ADDRESS_HINT);
         h += "</p>";
 
+        // FlyItalyADSB-API-Schluessel (optional) - hier statt am Display,
+        // damit er per Kopieren/Einfuegen uebernommen werden kann.
+        h += "<label for=flyitaly_key>";
+        h += tr(StringId::WEB_SETUP_FLYITALY_LABEL);
+        h += "</label><input id=flyitaly_key name=flyitaly_key maxlength=127 autocomplete=off "
+             "autocapitalize=none autocorrect=off spellcheck=false";
+        if (f.apiKey.length() == 0 && SettingsStore::flyItalyApiKey().length() > 0) {
+            h += " placeholder=\"";
+            h += tr(StringId::WEB_SETUP_FLYITALY_KEEP);
+            h += "\"";
+        }
+        h += " value=\"";
+        h += htmlEscape(f.apiKey);
+        h += "\"><p class=hint>";
+        h += tr(StringId::WEB_SETUP_FLYITALY_HINT);
+        h += "</p>";
+
         h += "<button type=submit>";
         h += tr(StringId::WEB_SETUP_SAVE_BTN);
         h += "</button></form>";
@@ -466,6 +486,13 @@ namespace {
                 f.address = server.arg("address");
                 f.address.trim();
                 if (f.address.length() > ADDRESS_MAX_CHARS) f.address = f.address.substring(0, ADDRESS_MAX_CHARS);
+                // Schluessel: nur druckbare Zeichen ohne Leerzeichen (er landet
+                // als "flyitaly_key=..."-Zeile in config.txt).
+                String rawKey = server.arg("flyitaly_key");
+                for (unsigned int i = 0; i < rawKey.length() && f.apiKey.length() < KEY_MAX_CHARS; i++) {
+                    char c = rawKey[i];
+                    if (c > ' ' && c != 0x7F) f.apiKey += c;
+                }
 
                 if (f.ssid.length() == 0) {
                     f.error = I18n::t(StringId::WEB_SETUP_ERR_NO_NETWORK);
@@ -542,6 +569,14 @@ namespace {
             if (WifiMgr::getState() == WifiMgr::State::Connected) {
                 saveNetwork(form);
                 pendingAddress = form.address;
+                // Neuer API-Schluessel: speichern und FlyItalyADSB direkt als
+                // Datenquelle waehlen (wer einen Schluessel eingibt, will ihn
+                // nutzen). Leeres Feld laesst Schluessel und Quelle unveraendert.
+                if (form.apiKey.length() > 0) {
+                    SettingsStore::setFlyItalyApiKey(form.apiKey);
+                    SettingsStore::setAdsbSourceIndex(Config::ADSB_SOURCE_FLYITALY);
+                    Serial.println("[WifiPortal] FlyItalyADSB-Schluessel gespeichert, Datenquelle umgestellt");
+                }
                 drawStatus(tft, StringId::WIFI_CONNECTED_BANG, UiTheme::accentColor(tft), String());
                 delay(900);
                 return Result::Connected;

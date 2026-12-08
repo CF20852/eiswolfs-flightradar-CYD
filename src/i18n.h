@@ -1549,6 +1549,11 @@ enum class StringId : uint16_t {
     WEB_SETUP_SAVED_TITLE,
     WEB_SETUP_SAVED_BODY,
 
+    // FlyItalyADSB-API-Schluessel auf der Einrichtungsseite (wifi_portal.cpp)
+    WEB_SETUP_FLYITALY_LABEL,
+    WEB_SETUP_FLYITALY_HINT,
+    WEB_SETUP_FLYITALY_KEEP,
+
     COUNT
 };
 

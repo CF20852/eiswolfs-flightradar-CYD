@@ -99,7 +99,8 @@ namespace {
     // Datenquellen-Liste (Auftrag "Liste statt Zyklus-Knopf") - jede Quelle
     // eine eigene, einzeln antippbare Zeile mit rundem Status-Punkt statt
     // des vorherigen einzelnen Zyklus-Knopfs.
-    constexpr int16_t SOURCE_ROW_H = 34;
+    constexpr int16_t SOURCE_ROW_H = 34;      // Wunschhoehe einer Quellen-Zeile
+    constexpr int16_t SOURCE_ROW_MIN_H = 28;  // kleiner wird nicht (Tippflaeche)
     constexpr int16_t SOURCE_ROW_GAP = 4;
     constexpr int16_t SOURCE_DOT_R = 6;
 }
@@ -228,25 +229,40 @@ void run(TFT_eSPI& tft) {
             // pro Quelle mit rundem Status-Punkt (gefuellt+gruen = aktiv,
             // nur Umriss = inaktiv), statt des vorherigen einzelnen
             // Zyklus-Knopfs, der zufaellig zur naechsten Quelle sprang.
-            tft.setTextColor(UiTheme::accentColor(tft), TFT_BLACK);
-            tft.setCursor(LINE_X, y);
-            tft.println(I18n::t(StringId::CONNECTION_STATUS_SOURCE_PREFIX));
-            y += LINE_H;
+            // Seit der dritten Quelle (FlyItalyADSB) wird es eng: Zeilenhoehe
+            // dynamisch an den freien Platz ueber dem Zurueck-Knopf anpassen
+            // (hoechstens SOURCE_ROW_H, mindestens SOURCE_ROW_MIN_H). Reicht
+            // der Platz auch so nicht - z.B. wenn die Ergebnis-Zeile in
+            // DE/FR/ES/IT/PT auf zwei Zeilen umbricht -, entfaellt die
+            // Ueberschrift "Datenquelle:" (die Zeilen mit Statuspunkt sind
+            // auch ohne sie eindeutig). Mit 2 Quellen aendert sich nichts.
+            // Nach unten gegen den Zurueck-Knopf geklemmt - garantiert mind.
+            // 8px Abstand, unabhaengig von der Sprache.
+            const int16_t maxRowsBottom = (int16_t)(Config::SCREEN_HEIGHT - 50 - 8);
+            auto rowHeightFor = [&](int16_t startY) -> int16_t {
+                int16_t avail = (int16_t)(maxRowsBottom - startY -
+                                          (Config::ADSB_SOURCE_COUNT - 1) * SOURCE_ROW_GAP);
+                int16_t h = (int16_t)(avail / Config::ADSB_SOURCE_COUNT);
+                return h > SOURCE_ROW_H ? SOURCE_ROW_H : h;
+            };
+            bool showSourceHeader = rowHeightFor((int16_t)(y + LINE_H + 6)) >= SOURCE_ROW_MIN_H;
+            if (showSourceHeader) {
+                tft.setTextColor(UiTheme::accentColor(tft), TFT_BLACK);
+                tft.setCursor(LINE_X, y);
+                tft.println(I18n::t(StringId::CONNECTION_STATUS_SOURCE_PREFIX));
+                y += LINE_H;
+            }
 
-            int16_t rowsTotalH = (int16_t)(Config::ADSB_SOURCE_COUNT * SOURCE_ROW_H +
-                                            (Config::ADSB_SOURCE_COUNT - 1) * SOURCE_ROW_GAP);
             int16_t rowsStartY = (int16_t)(y + 6);
-            // Nach unten gegen den Zurueck-Knopf geklemmt (gleiches Prinzip
-            // wie vorher beim einzelnen Knopf) - garantiert mind. 8px
-            // Abstand, unabhaengig davon, wie hoch der Inhalt darueber in
-            // der jeweiligen Sprache ausfaellt.
-            int16_t maxRowsBottom = (int16_t)(Config::SCREEN_HEIGHT - 50 - 8);
-            if (rowsStartY + rowsTotalH > maxRowsBottom) {
-                rowsStartY = (int16_t)(maxRowsBottom - rowsTotalH);
+            int16_t rowH = rowHeightFor(rowsStartY);
+            if (rowH < SOURCE_ROW_MIN_H) {
+                rowH = SOURCE_ROW_MIN_H;
+                rowsStartY = (int16_t)(maxRowsBottom - (Config::ADSB_SOURCE_COUNT * rowH +
+                                                         (Config::ADSB_SOURCE_COUNT - 1) * SOURCE_ROW_GAP));
             }
             for (uint8_t i = 0; i < Config::ADSB_SOURCE_COUNT; i++) {
-                int16_t rowY = (int16_t)(rowsStartY + i * (SOURCE_ROW_H + SOURCE_ROW_GAP));
-                Rect row = {LINE_X, rowY, (int16_t)(Config::SCREEN_WIDTH - 20), SOURCE_ROW_H};
+                int16_t rowY = (int16_t)(rowsStartY + i * (rowH + SOURCE_ROW_GAP));
+                Rect row = {LINE_X, rowY, (int16_t)(Config::SCREEN_WIDTH - 20), rowH};
                 sourceRows[i] = row;
                 tft.fillRoundRect(row.x, row.y, row.w, row.h, 4, TFT_BLACK);
                 tft.drawRoundRect(row.x, row.y, row.w, row.h, 4, UiTheme::accentColor(tft));

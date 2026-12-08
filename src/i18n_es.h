@@ -690,6 +690,11 @@ static const char* const I18N_ES[] = {
     "No se pudo conectar a esta red. Comprueba la red y la contraseña.",
     "Guardado",
     "La pantalla se está conectando a tu WiFi. Continúa en la pantalla. Puedes volver a conectar tu móvil a tu WiFi habitual.",
+
+    // FlyItalyADSB-API-Schluessel (wifi_portal.cpp)
+    "Clave API de FlyItalyADSB (opcional)",
+    "Clave gratuita de flyitalyadsb.com: pégala aquí. Con una clave, la pantalla obtiene los datos de vuelo de FlyItalyADSB (con su propia cuota de peticiones) en lugar de adsb.lol, que puede rechazar peticiones cuando está saturado.",
+    "Clave guardada: déjala en blanco para conservarla",
 };
 
 static_assert(sizeof(I18N_ES) / sizeof(I18N_ES[0]) == (size_t)StringId::COUNT,

@@ -234,6 +234,20 @@ FetchResult fetch(double homeLat, double homeLon, float radiusKm,
     const char* sourcePathPrefix = Config::ADSB_SOURCE_PATH_PREFIXES[sourceIdx];
     const char* sourceArrayKey = Config::ADSB_SOURCE_ARRAY_KEYS[sourceIdx];
 
+    // FlyItalyADSB braucht einen API-Schluessel (X-Api-Key, siehe
+    // Config::ADSB_SOURCE_NEEDS_KEY) - ohne Schluessel gar nicht erst
+    // anfragen (der Server wuerde ohnehin ablehnen). 401 = "nicht
+    // autorisiert", erscheint so auch im Verbindungsstatus-Screen.
+    String apiKey;
+    if (Config::ADSB_SOURCE_NEEDS_KEY[sourceIdx]) {
+        apiKey = SettingsStore::flyItalyApiKey();
+        if (apiKey.length() == 0) {
+            Serial.println("[AdsbClient] FlyItalyADSB gewaehlt, aber kein API-Schluessel gespeichert");
+            result.httpCode = 401;
+            return result;
+        }
+    }
+
     HTTPClient http;
     char url[160];
     snprintf(url, sizeof(url),
@@ -254,6 +268,7 @@ FetchResult fetch(double homeLat, double homeLon, float radiusKm,
     http.setReuse(false);
     http.setUserAgent("EiswolfsFlightradarCYD/1.0 (+https://github.com/CF20852/eiswolfs-flightradar-CYD)");
     http.addHeader("Accept", "application/json");
+    if (apiKey.length() > 0) http.addHeader("X-Api-Key", apiKey);
     // TESTWEISE - Backoff-Logik in net_task.cpp respektiert einen vom
     // Server mitgeschickten "Retry-After"-Header bei HTTP 429, statt nur
     // selbst zu schaetzen (siehe Absprache mit Karl). Muss VOR GET()
